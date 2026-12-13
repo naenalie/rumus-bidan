@@ -1,0 +1,14 @@
+{
+  "name": "rumus-bidan",
+  "version": "1.0.0",
+  "description": "A Kolmogorov-Arnold Network trained in the browser on maternal health risk data, distilled into a hand-computable formula and points card.",
+  "type": "module",
+  "license": "MIT",
+  "author": "naenalie",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "benchmark:quick": "node scripts/benchmark.mjs --quick"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rumus dari Data untuk Bidan</title>
+<meta name="description" content="KAN (Kolmogorov-Arnold Network) belajar dari data risiko kehamilan di browser, lalu meringkas dirinya jadi rumus pendek dan kartu poin yang bisa dihitung dengan tangan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<header class="kepala">
+  <p class="jenis">Proyek AI · Kolmogorov-Arnold Network</p>
+  <h1>Rumus dari Data untuk Bidan</h1>
+  <p class="intro">Sebuah KAN belajar dari <b id="nData">415</b> catatan ibu hamil langsung di browser ini. Setiap garis di jaringannya adalah kurva yang bisa dilihat, jadi kurva itu bisa diringkas jadi rumus pendek dan kartu poin yang dihitung pakai tangan, tanpa HP dan tanpa internet.</p>
+  <p class="peringatan"><b>Alat belajar, bukan alat medis.</b> Datanya dari satu wilayah di Bangladesh dan belum diuji di pasien Indonesia. Jangan dipakai untuk memutuskan perawatan pasien.</p>
+</header>
+
+<main>
+  <section id="latih" class="bagian">
+    <div class="judul-bagian"><span class="no">1</span><h2>KAN belajar dari data</h2></div>
+    <p class="lead">Jaringan saraf biasa menyimpan pengetahuan di ribuan angka. KAN menyimpannya di kurva: satu kurva untuk tiap pemeriksaan, lalu semuanya dijumlah jadi skor risiko. Lihat kurvanya terbentuk.</p>
+    <div class="kontrol">
+      <button id="tombolLatih" class="utama" type="button">Latih ulang</button>
+      <label class="benih">Benih acak <input id="benih" type="number" value="1" min="1" max="9999"></label>
+      <span id="statusLatih" class="status" aria-live="polite">Menyiapkan data…</span>
+    </div>
+    <div class="latih-isi">
+      <figure class="rugi">
+        <canvas id="kanvasRugi" width="320" height="180" aria-label="Grafik nilai rugi saat latihan"></canvas>
+        <figcaption>Rugi (log-loss) per putaran latihan. Turun berarti tebakannya makin cocok dengan data.</figcaption>
+      </figure>
+      <div id="kurva" class="kurva-grid"></div>
+    </div>
+    <p class="catatan">Tiap kotak: kurva yang dipelajari KAN untuk satu pemeriksaan (garis tebal). Sumbu tegak = tambahan skor risiko. Garis putus-putus = bentuk sederhana yang dipilih untuk rumus. Garis kecil di bawah = sebaran data.</p>
+  </section>
+
+  <section id="rumus" class="bagian">
+    <div class="judul-bagian"><span class="no">2</span><h2>Dari kurva ke rumus</h2></div>
+    <p class="lead">Tiap kurva dicocokkan dengan bentuk yang biasa dipakai bidan: "tiap mmHg di atas 115", "sampai paling tinggi 13,5", dan seterusnya. Kurva yang hampir datar dibuang. Angkanya lalu disetel ulang bersama dan dibulatkan supaya enak dihitung.</p>
+    <div id="rumusIsi" class="rumus-isi"></div>
+  </section>
+
+  <section id="kartu" class="bagian">
+    <div class="judul-bagian"><span class="no">3</span><h2>Kartu poin</h2></div>
+    <p class="lead">Rumus yang sama dijadikan tabel: cari baris yang cocok, jumlahkan poinnya. Batas tiap rentang dibulatkan ke angka bulat.</p>
+    <fieldset class="pilih-ambang">
+      <legend>Batas kategori</legend>
+      <label><input type="radio" name="ambang" value="biasa" checked> Seimbang</label>
+      <label><input type="radio" name="ambang" value="aman"> Utamakan risiko tinggi tidak terlewat</label>
+    </fieldset>
+    <div id="kartuCetak" class="kartu-cetak"></div>
+    <button id="tombolCetak" class="kedua" type="button">Cetak kartu</button>
+  </section>
+
+  <section id="coba" class="bagian">
+    <div class="judul-bagian"><span class="no">4</span><h2>Coba hitung satu ibu</h2></div>
+    <p class="lead">Isi angka pemeriksaan. Hitungan kartu ditulis baris per baris seperti di kertas, lalu dibandingkan dengan rumus dan dengan KAN sendiri.</p>
+    <form id="formCoba" class="form-coba"></form>
+    <div id="hasilCoba" class="hasil-coba" aria-live="polite"></div>
+  </section>
+
+  <section id="akurasi" class="bagian">
+    <div class="judul-bagian"><span class="no">5</span><h2>Seberapa akurat?</h2></div>
+    <p class="lead" id="akurasiLead">Memuat hasil uji…</p>
+    <div class="tabel-wrap"><table id="tabelAkurasi"></table></div>
+    <div id="akurasiCatatan" class="catatan-blok"></div>
+  </section>
+
+  <section id="sumber" class="bagian">
+    <div class="judul-bagian"><span class="no">6</span><h2>Data dan sumber</h2></div>
+    <ul class="sumber">
+      <li>Ide KAN: Ziming Liu dkk. (MIT, Caltech, Northeastern), <a href="https://arxiv.org/abs/2404.19756">"KAN: Kolmogorov-Arnold Networks"</a>, 2024. Kode KAN di sini ditulis ulang dari nol dalam JavaScript.</li>
+      <li>Data: Marzia Ahmed, <a href="https://doi.org/10.24432/C5DP5D">Maternal Health Risk</a>, UCI Machine Learning Repository, 2020, lisensi CC BY 4.0. Suhu diubah dari °F ke °C, baris kembar digabung, 2 baris dengan denyut nadi 7 dibuang.</li>
+      <li>Riset terdekat: Almodóvar dkk., <a href="https://arxiv.org/abs/2509.16750">"Interpretable Clinical Classification with Kolmogorov-Arnold Networks"</a>, 2025 (data jantung, diabetes, obesitas, kanker payudara; prototipe Jupyter).</li>
+      <li>Kode, cara uji, dan hasil lengkap: <a href="https://github.com/naenalie/rumus-bidan">github.com/naenalie/rumus-bidan</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<a class="tanda" href="https://github.com/naenalie" aria-label="naenalie di GitHub">
+  <svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><g stroke="#2b2b33" stroke-width="2.5" stroke-linejoin="round">
+    <circle class="k-ear" cx="13" cy="22" r="11" fill="#a9adb8"/>
+    <circle class="k-ear" cx="51" cy="22" r="11" fill="#a9adb8"/>
+    <circle class="k-ear-in" cx="14" cy="23" r="5.5" fill="#f4b3bf" stroke="none"/>
+    <circle class="k-ear-in" cx="50" cy="23" r="5.5" fill="#f4b3bf" stroke="none"/>
+    <ellipse class="k-head" cx="32" cy="36" rx="20" ry="18" fill="#c4c7d0"/>
+  </g>
+  <ellipse class="k-nose" cx="32" cy="38" rx="6" ry="7.5" fill="#2b2b33"/>
+  <ellipse cx="30" cy="35" rx="1.6" ry="2.2" fill="#ffffff" opacity=".7"/>
+  <circle class="k-eye" cx="22.5" cy="33" r="2.4" fill="#2b2b33"/>
+  <circle class="k-eye" cx="41.5" cy="33" r="2.4" fill="#2b2b33"/>
+  <ellipse class="k-cheek" cx="19" cy="41" rx="3.4" ry="2.2" fill="#f28a9e" opacity=".75"/>
+  <ellipse class="k-cheek" cx="45" cy="41" rx="3.4" ry="2.2" fill="#f28a9e" opacity=".75"/>
+  <path d="M29 47.5q3 2.4 6 0" fill="none" stroke="#2b2b33" stroke-width="2" stroke-linecap="round"/></svg>
+  <span>naenalie</span>
+</a>
+
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
